@@ -1,5 +1,6 @@
 import serial
 import time
+import os
 
 
 
@@ -11,27 +12,34 @@ arduino = serial.Serial(
 
 try:
     while True:
-        time.sleep(2)
+        expected_voltage_input = input("Voltage: ")
+        expected_tolarance_input = input("Tolarance: ")
 
-        message = "3.5,2.0"
+        #input validation
 
-        arduino.write((message + "\n").encode("utf-8"))
+        if 0 <= float(expected_tolarance_input) <= 100 and 0 < float(expected_voltage_input) <= 5:            
+            message = expected_voltage_input +"," +expected_tolarance_input
 
-
-        response = arduino.readline().decode("utf-8").strip()
-
-
-        print("SENT:", message)
-        print("RECEIVED:", response)
+            arduino.write((message + "\n").encode("utf-8"))
+            response = arduino.readline().decode("utf-8").strip()
 
 
-        #if message == response:
-         #   print(response)
-          #  print("\n\t ECHO TEST PAST")
-        #else:
-         #   print("\n\t ECHO TEST FAILED")
+            while response != "===========================":
 
+                #print("message: ", message) #POTETIAL INPUT FROM USER OR READER
+                print( response)
+                response = arduino.readline().decode("utf-8").strip()
 
+            print( response) #print the last line once firmware proccess everything
+                            # "==========================="  
+        else:
+            os.system('cls')
+
+            print("\n\t***ERROR: INPUT ACCEPTED TRESHHOLD:*** ")
+            print("\n\tVOLTAGE: 0.0volts to 5.0volts ")
+            print("\n\tTOLERANCE: 0% TO 100% ")
+            
+     
 except KeyboardInterrupt:
     print("Connection terminated.")
 

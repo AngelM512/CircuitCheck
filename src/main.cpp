@@ -34,8 +34,7 @@ void loop() {
   
   float FinalPercentage;
   int value = analogRead(A0); //0 - 1023 steps
-  int expected = 512;
-  float tolerance = 2.0;
+
 
 
 
@@ -46,29 +45,45 @@ void loop() {
     //        message = "3.5,2.0"  //expected, tolarance
 
     String message = Serial.readStringUntil('\n');
-    //Serial.println(message);
+    //String message = "2.5,1.0";
     
+    
+    Serial.println("====== CIRCUIT CHECK ======");
 
-    int commaIndex = message.indexOf(',');
+    Serial.print("Message: ");
+    Serial.println(message);
     
+    int commaIndex = message.indexOf(',');
     float expectedVol = message.substring(0,commaIndex).toFloat();
     float tolerance = message.substring(commaIndex + 1).toFloat();
-
-
-
-
     int ADC = calculateExpectedADC(expectedVol);//TEST AND SENT DISPLAYED
 
-  
-    FinalPercentage = percentageError(value, ADC);
-    Serial.println("ADC:   ");
+    FinalPercentage = percentageError(value, ADC); // CALCULATE % ERROR 
+    
+    Serial.print("Expected Voltage: ");
+    Serial.print(expectedVol);
+    Serial.println(" V");
+
+    Serial.print("Tolerance: ");
+    Serial.print(tolerance);
+    Serial.println("%");
+
+    Serial.print("Expected ADC: ");
     Serial.println(ADC);
 
-    delay(500);
+    Serial.print("Measured ADC: ");
+    Serial.println(value);
 
-    
-    Serial.println("FinalPercentage:   ");
-    Serial.println(FinalPercentage);
+    if (FinalPercentage <= tolerance ){
+      Serial.println("Result: PASS"); 
+    } else {
+      Serial.println("Result: FAIL");     
+    }
+    delay(500);
+    Serial.print("Final Percentage Error: ");
+    Serial.print(FinalPercentage);
+    Serial.println("%");
+    Serial.println("===========================");
     delay(500);
 }
 }
